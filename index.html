@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="de"><head><meta charset="utf-8"><title>Konzerte</title>
+<meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><meta name="referrer" content="no-referrer">
+<meta name="theme-color" content="#1b1013"><link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="symbol-192.png"><link rel="apple-touch-icon" href="symbol-192.png">
+<style>
+@font-face{font-family:Anton;src:url(anton-latin-400-normal.woff2)}@font-face{font-family:Archivo;font-weight:400;src:url(archivo-latin-400-normal.woff2)}@font-face{font-family:Archivo;font-weight:600;src:url(archivo-latin-600-normal.woff2)}
+:root{color-scheme:light}*{box-sizing:border-box}[hidden]{display:none!important}
+html,body{height:100%}body{margin:0;background:#ffcf24;color:#1b1013;font:17px/1.5 Archivo,Arial,sans-serif}
+main{max-width:460px;margin:auto;padding:12px 22px 40px}
+#flug{display:block;width:100%;max-width:340px;margin:0 auto}
+#t{offset-path:path('M-40 190 C70 240 250 230 250 130 C250 40 110 40 110 130 C110 230 270 210 400 40');offset-rotate:auto;animation:f 5s cubic-bezier(.4,.1,.5,1) infinite}
+@keyframes f{0%{offset-distance:0}85%,100%{offset-distance:100%}}
+@media(prefers-reduced-motion:reduce){#t{animation:none;offset-distance:88%}}
+h1{font:400 40px/1.1 Anton,Impact,sans-serif;margin:0 0 10px}p{margin:0 0 16px}
+label{display:block;font-weight:600;margin-bottom:14px}input[type=text],input[type=password],textarea{display:block;width:100%;height:52px;margin-top:4px;padding:0 14px;font:18px Archivo,Arial,sans-serif;color:#1b1013;background:#fff;border:2px solid #1b1013;border-radius:8px}
+textarea{height:120px;padding:10px;font:13px/1.4 monospace;word-break:break-all}
+.k{display:flex;gap:12px;align-items:center;min-height:44px;font-weight:400;margin:0}.k input{width:22px;height:22px;accent-color:#c4123a}
+button{width:100%;min-height:52px;margin-top:10px;padding:8px 14px;border:2px solid #1b1013;border-radius:8px;background:transparent;color:#1b1013;font:600 17px Archivo,Arial,sans-serif;cursor:pointer}
+button.h{background:#c4123a;border-color:#c4123a;color:#fff}button:disabled{opacity:.6}button.l{border:0;text-decoration:underline;min-height:44px}
+:focus-visible{outline:3px solid #1b1013;outline-offset:3px}#meld{font-weight:600;color:#9b0a2a;margin:14px 0 0}#meld:empty{display:none}
+#app{position:fixed;inset:0;width:100%;height:100%;border:0;background:#fff}
+#neu{position:fixed;left:16px;right:16px;bottom:16px;width:auto;max-width:480px;margin:auto;background:#c4123a;border-color:#c4123a;color:#fff;box-shadow:0 4px 18px #0006}
+</style></head><body>
+<main id="tor" hidden>
+<svg id="flug" viewBox="0 0 360 250" aria-hidden="true"><path d="M-40 190 C70 240 250 230 250 130 C250 40 110 40 110 130 C110 230 270 210 400 40" fill="none" stroke="#fff" stroke-width="9" stroke-linecap="round" stroke-dasharray="1 19"/>
+<g id="t"><path d="M-37 -23H37a3 3 0 0 1 3 3V-8a8 8 0 0 0 0 16V20a3 3 0 0 1-3 3H-37a3 3 0 0 1-3-3V8a8 8 0 0 0 0-16V-20a3 3 0 0 1 3-3Z" fill="#c4123a" stroke="#1b1013" stroke-width="4"/><path d="M17-17V18" stroke="#fff" stroke-width="3" stroke-dasharray="5 5"/><path transform="translate(-11 0) scale(.55)" d="M0-26 7-9 25-8 11 4 16 21 0 11-16 21-11 4-25-8-7-9Z" fill="#ffcf24"/></g></svg>
+<form id="auf" hidden><h1>Konzerte</h1><input type="text" name="username" value="Konzerte" autocomplete="username" hidden>
+<label>Passwort<input id="pw" type="password" autocomplete="current-password" required></label>
+<label class="k"><input id="merk" type="checkbox" checked>Auf diesem Gerät angemeldet bleiben</label>
+<button class="h">Öffnen</button><button type="button" class="l" id="anders">Passwort vergessen oder ändern</button></form>
+<form id="fest" hidden><h1>Passwort festlegen</h1><p>Das Passwort ist der einzige Schutz deiner Übersicht. Nimm am besten den Vorschlag und bewahre ihn sicher auf.</p>
+<input type="text" name="username" value="Konzerte" autocomplete="username" hidden>
+<label>Neues Passwort, mindestens 14 Zeichen<input id="p1" type="password" autocomplete="new-password" minlength="14" required></label>
+<label>Passwort wiederholen<input id="p2" type="password" autocomplete="new-password" required></label>
+<label class="k"><input id="zeig" type="checkbox">Passwort anzeigen</label>
+<button type="button" id="vor">Sicheres Passwort vorschlagen</button><button class="h">Passwort festlegen</button></form>
+<section id="code" hidden><h1>Fast fertig</h1><p>Kopiere diesen Code und schick ihn in den Chat. Dein Passwort steht nicht darin. Danach wird die Übersicht für dich verschlüsselt.</p>
+<label>Einrichtungscode<textarea id="ct" readonly></textarea></label><button type="button" class="h" id="kop">Code kopieren</button></section>
+<p id="meld" role="alert"></p><button type="button" id="inst" hidden>Auf dem Startbildschirm installieren</button>
+</main>
+<button id="neu" type="button" hidden>Neuer Stand verfügbar, jetzt anzeigen</button>
+<script>
+'use strict';
+const $=i=>document.getElementById(i),te=new TextEncoder(),S=crypto.subtle,EC={name:'ECDH',namedCurve:'P-256'};
+const b64=b=>btoa(String.fromCharCode(...new Uint8Array(b))),un=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
+const meld=t=>$('meld').textContent=t||'';
+// Gerätespeicher: nur der nicht auslesbare Schlüssel, nie das Passwort
+const db=(modus,f)=>new Promise((j,n)=>{const o=indexedDB.open('ticketflug',1);o.onupgradeneeded=()=>o.result.createObjectStore('s');o.onerror=()=>n(o.error);o.onsuccess=()=>{const t=o.result.transaction('s',modus),r=f(t.objectStore('s'));t.oncomplete=()=>{o.result.close();j(r.result)};t.onerror=()=>n(t.error)}});
+const merke=x=>db('readwrite',s=>s.put(x,'key')).catch(()=>{}),gemerkt=()=>db('readonly',s=>s.get('key')).catch(()=>null),vergiss=()=>db('readwrite',s=>s.delete('key')).catch(()=>{});
+async function ausPw(pw,salz,runden,zweck){const m=await S.importKey('raw',te.encode(pw.normalize('NFC').trim()),'PBKDF2',false,['deriveKey']);return S.deriveKey({name:'PBKDF2',hash:'SHA-256',salt:salz,iterations:runden},m,{name:'AES-GCM',length:256},false,zweck)}
+async function oeffneSchluessel(K,pw){const k=await ausPw(pw,un(K.salz),K.runden,['decrypt']);const p=await S.decrypt({name:'AES-GCM',iv:un(K.iv)},k,un(K.privat));return S.importKey('pkcs8',p,EC,false,['deriveBits'])}
+async function entschluessle(priv,pub,B){
+  const epk=B.slice(0,65),iv=B.slice(65,77),E=await S.importKey('raw',epk,EC,false,[]);
+  const g=await S.importKey('raw',await S.deriveBits({name:'ECDH',public:E},priv,256),'HKDF',false,['deriveKey']);
+  const salz=new Uint8Array(130);salz.set(epk);salz.set(un(pub),65);
+  const k=await S.deriveKey({name:'HKDF',hash:'SHA-256',salt:salz,info:te.encode('ticketflug-daten-1')},g,{name:'AES-GCM',length:256},false,['decrypt']);
+  const z=await S.decrypt({name:'AES-GCM',iv},k,B.slice(77));
+  return new Response(new Blob([z]).stream().pipeThrough(new DecompressionStream('gzip'))).text()}
+const hol=async f=>{const r=await fetch(f,{cache:'no-cache'});if(r.status==404)return null;if(!r.ok)throw Error(f);return r};
+const holK=async()=>{const r=await hol('schluessel.json');return r&&r.json()},holD=async()=>{const r=await hol('daten.bin');return r&&new Uint8Array(await r.arrayBuffer())};
+const marke=B=>b64(B.slice(0,77));
+let K,D,priv,jetzt='',zuletzt=0,frage=null;
+function zeige(id){$('tor').hidden=false;$('app')?.remove();$('neu').hidden=true;for(const x of['auf','fest','code'])$(x).hidden=x!=id;meld()}
+const zusatz=()=>{ // läuft im Rahmen der Übersicht
+  document.addEventListener('click',e=>{const a=e.target.closest?.('a[href^="http"]');if(a){a.target='_blank';a.rel='noopener noreferrer'}},true);
+  const f=document.createElement('section');f.className='band';f.innerHTML='<div class="in"><button type="button" class="btn" id="wa-i" hidden>Auf dem Startbildschirm installieren</button> <button type="button" class="btn" id="wa-s">App sperren</button></div>';
+  document.body.append(f);const i=document.getElementById('wa-i');i.onclick=()=>parent.installiere();document.getElementById('wa-s').onclick=()=>parent.sperre();
+  parent.beiInstall=()=>i.hidden=!parent.kannInstallieren();parent.beiInstall()};
+async function zeigeApp(){
+  const h=await entschluessle(priv,K.oeffentlich,D),alt=$('app'),r=document.createElement('iframe');
+  const u=URL.createObjectURL(new Blob([h.replace(/<\/body>|$/,()=>`<script>(${zusatz})()<\/script></body>`)],{type:'text/html;charset=utf-8'}));
+  r.id='app';r.title='Konzertübersicht';r.onload=()=>r.contentWindow.focus();r.src=u;
+  alt?.remove();document.body.insertBefore(r,$('neu'));$('tor').hidden=true;$('neu').hidden=true;jetzt=marke(D);zuletzt=Date.now()}
+window.sperre=async()=>{await vergiss();priv=null;$('pw').value='';zeige('auf')};
+window.kannInstallieren=()=>!!frage;window.beiInstall=()=>{};
+window.installiere=async()=>{const f=frage;frage=null;await f?.prompt();$('inst').hidden=true;window.beiInstall()};
+$('inst').onclick=window.installiere;
+addEventListener('beforeinstallprompt',e=>{e.preventDefault();frage=e;$('inst').hidden=false;window.beiInstall()});
+addEventListener('appinstalled',()=>{frage=null;$('inst').hidden=true;window.beiInstall()});
+$('auf').onsubmit=async e=>{e.preventDefault();const b=e.submitter||$('auf').querySelector('.h');b.disabled=true;b.textContent='Wird geöffnet';meld();
+  let p;try{p=await oeffneSchluessel(K,$('pw').value)}catch{meld('Das Passwort stimmt nicht.')}
+  if(p)try{priv=p;await zeigeApp();$('pw').value='';if($('merk').checked)await merke({pub:K.oeffentlich,priv})}catch{meld('Die Übersicht ließ sich nicht öffnen. Bitte lade die Seite neu.')}
+  b.disabled=false;b.textContent='Öffnen'};
+$('anders').onclick=()=>zeige('fest');
+$('zeig').onchange=()=>{for(const i of['p1','p2'])$(i).type=$('zeig').checked?'text':'password'};
+$('vor').onclick=()=>{const a='abcdefghjkmnpqrstuvwxyz23456789',n=a.length,o=[];while(o.length<20){const x=crypto.getRandomValues(new Uint8Array(1))[0];if(x<256-256%n)o.push(a[x%n])}
+  $('p1').value=$('p2').value=o.join('').match(/.{4}/g).join('-');$('zeig').checked=true;$('zeig').onchange()};
+$('fest').onsubmit=async e=>{e.preventDefault();const pw=$('p1').value;meld();
+  if(pw.trim().length<14)return meld('Bitte nimm mindestens 14 Zeichen.');if(pw!==$('p2').value)return meld('Die beiden Eingaben sind verschieden.');
+  const b=$('fest').querySelector('.h');b.disabled=true;
+  try{const P=await S.generateKey(EC,true,['deriveBits']),salz=crypto.getRandomValues(new Uint8Array(16)),iv=crypto.getRandomValues(new Uint8Array(12)),runden=1000000;
+    const pk=await S.exportKey('pkcs8',P.privateKey),pub=b64(await S.exportKey('raw',P.publicKey)),k=await ausPw(pw,salz,runden,['encrypt']);
+    const code={v:1,oeffentlich:pub,salz:b64(salz),runden,iv:b64(iv),privat:b64(await S.encrypt({name:'AES-GCM',iv},k,pk))};
+    await merke({pub,priv:await S.importKey('pkcs8',pk,EC,false,['deriveBits'])});
+    $('ct').value='TICKETFLUG-'+btoa(JSON.stringify(code));$('p1').value=$('p2').value='';zeige('code')}
+  catch{meld('Das hat nicht geklappt. Bitte öffne die Seite in Chrome und versuche es noch einmal.')}
+  b.disabled=false};
+$('kop').onclick=async()=>{try{await navigator.clipboard.writeText($('ct').value);$('kop').textContent='Kopiert'}catch{$('ct').select();meld('Bitte den markierten Code von Hand kopieren.')}};
+$('neu').onclick=async()=>{try{[K,D]=await Promise.all([holK(),holD()]);await zeigeApp()}catch{start()}};
+async function pruefe(){if(!jetzt||!priv||$('app')==null||document.hidden||Date.now()-zuletzt<300000)return;zuletzt=Date.now();try{const d=await holD();if(d&&marke(d)!=jetzt)$('neu').hidden=false}catch{}}
+document.addEventListener('visibilitychange',pruefe);setInterval(pruefe,600000);
+async function start(){
+  try{[K,D]=await Promise.all([holK(),holD()])}catch{zeige('');return meld('Keine Verbindung. Bitte versuche es später noch einmal.')}
+  if(!K||!D)return zeige('fest');
+  const g=await gemerkt();
+  if(g?.pub==K.oeffentlich)try{priv=g.priv;return await zeigeApp()}catch{priv=null}
+  zeige('auf')}
+navigator.serviceWorker?.register('sw.js').catch(()=>{});navigator.storage?.persist?.();
+start();
+</script></body></html>
